@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FontCraft OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&family=Amiri&family=Tajawal&family=Inter&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10131d;color:white;font-family:Cairo,sans-serif;padding:20px}
+header{text-align:center;padding:25px;background:#202638;border-radius:22px}
+h1{color:#a99aff}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+button{background:#927dff;color:#171329;border:0;padding:12px;border-radius:12px;font-weight:bold}
+input,select{background:#202638;color:white;padding:13px;border:1px solid #555;border-radius:12px;width:100%;margin:8px 0}
+.card{background:#202638;padding:18px;border-radius:18px;margin:12px 0}
+.preview{background:#f3efff;color:#29213d;padding:25px;border-radius:15px;text-align:center;font-size:30px;margin:15px 0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>FontCraft OS</h1>
+<p>اكتشف عالم الخطوط وخصص شكل كلماتك</p>
+</header>
+
+<nav>
+<button onclick="show('explore')">استكشاف</button>
+<button onclick="show('studio')">استوديو الخطوط</button>
+<button onclick="show('saved')">خطوطي</button>
+<button onclick="show('guide')">دليل التثبيت</button>
+</nav>
+
+<section id="explore">
+<h2>مكتبة الخطوط</h2>
+<input id="search" placeholder="ابحث عن خط..." oninput="render()">
+<div id="library"></div>
+</section>
+
+<section id="studio" class="hidden">
+<h2>استوديو التخصيص</h2>
+<div class="preview" id="preview">مرحباً بك في FontCraft OS</div>
+<input id="txt" value="مرحباً بك في FontCraft OS" oninput="update()">
+<select id="font" onchange="update()">
+<option value="Cairo">Cairo</option>
+<option value="Amiri">Amiri</option>
+<option value="Tajawal">Tajawal</option>
+<option value="Inter">Inter</option>
+</select>
+<label>حجم الخط</label>
+<input type="range" id="size" min="16" max="60" value="30" oninput="update()">
+<label>لون الخط</label>
+<input type="color" id="color" value="#29213d" oninput="update()">
+<label>لون الخلفية</label>
+<input type="color" id="bg" value="#f3efff" oninput="update()">
+<button onclick="save()">حفظ الخط</button>
+</section>
+
+<section id="saved" class="hidden">
+<h2>خطوطي المفضلة</h2>
+<div id="favorites"></div>
+</section>
+
+<section id="guide" class="hidden">
+<h2>دليل الأجهزة</h2>
+<div class="card">Samsung: تحقق من إعدادات الخطوط وGalaxy Themes.</div>
+<div class="card">Xiaomi: تحقق من تطبيق Themes وتوفر الخطوط في منطقتك.</div>
+<div class="card">Huawei: استخدم تطبيق Themes الأصلي والخطوط المتوافقة.</div>
+<div class="card">Pixel: تغيير خط النظام بالكامل غير متاح عادةً دون تعديلات خاصة.</div>
+<p>المعاينة هنا لا تغيّر خط نظام الهاتف تلقائياً.</p>
+</section>
+
+<script>
+const fonts=["Cairo","Amiri","Tajawal","Inter"];
+let favorites=JSON.parse(localStorage.getItem("fc")||"[]");
+function show(id){
+document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+if(id==="saved")renderSaved();
+}
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+document.getElementById("library").innerHTML=fonts.filter(f=>f.toLowerCase().includes(q)).map(f=>
+`<div class="card"><h2 style="font-family:${f}">${f}</h2>
+<p style="font-family:${f};font-size:25px">مرحباً بك في عالم الخطوط</p>
+<button onclick="choose('${f}')">جرّب الخط</button>
+<button onclick="add('${f}')">☆ حفظ</button></div>`).join("");
+}
+function choose(f){show("studio");document.getElementById("font").value=f;update()}
+function update(){
+let p=document.getElementById("preview");
+p.textContent=document.getElementById("txt").value;
+p.style.fontFamily=document.getElementById("font").value;
+p.style.fontSize=document.getElementById("size").value+"px";
+p.style.color=document.getElementById("color").value;
+p.style.background=document.getElementById("bg").value;
+}
+function add(f){
+if(!favorites.includes(f))favorites.push(f);
+localStorage.setItem("fc",JSON.stringify(favorites));
+alert("تم حفظ الخط");
+}
+function save(){add(document.getElementById("font").value)}
+function renderSaved(){
+document.getElementById("favorites").innerHTML=favorites.map(f=>
+`<div class="card">${f} <button onclick="choose('${f}')">معاينة</button>
+<button onclick="removeFont('${f}')">إزالة</button></div>`).join("")||"لا توجد خطوط محفوظة";
+}
+function removeFont(f){
+favorites=favorites.filter(x=>x!==f);
+localStorage.setItem("fc",JSON.stringify(favorites));
+renderSaved();
+}
+render();update();
+</script>
+</body>
+</html>
